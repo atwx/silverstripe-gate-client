@@ -44,8 +44,20 @@ class TokenService
         return Environment::getEnv('SILVERGATECLIENT_PUBLIC_KEY') ?: $this->config()->get('public_key');
     }
 
+    /**
+     * Whether a public key is set. Without one no token can be validated.
+     */
+    public function isConfigured(): bool
+    {
+        return trim((string) $this->getPublicKey()) !== '';
+    }
+
     public function validateJwt(string $jwt): bool
     {
+        if (!$this->isConfigured()) {
+            return false;
+        }
+
         try {
             $alg = $this->config()->get('algorithm');
             $key = new Key($this->getPublicKey(), $alg);

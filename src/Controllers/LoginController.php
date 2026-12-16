@@ -33,6 +33,10 @@ class LoginController extends Controller
             return $this->httpError(400, 'Token is required or format is invalid.');
         }
 
+        if (!TokenService::singleton()->isConfigured()) {
+            return $this->httpError(403, 'Login is not configured: SILVERGATECLIENT_PUBLIC_KEY is missing.');
+        }
+
         $tokenValid = TokenService::singleton()->validateJwt($token);
         if (!$tokenValid) {
             return $this->httpError(403, 'Token is invalid or expired.');
