@@ -6,6 +6,7 @@ use Atwx\SilverGateClient\Services\LoginService;
 use Atwx\SilverGateClient\Services\TokenService;
 use Firebase\JWT\JWT;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Environment;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\Security\Member;
 
@@ -78,6 +79,16 @@ PEM;
         $b64 = urlencode(base64_encode($payload));
 
         $response = $this->get('/_silvergateclient/token/' . $b64);
+        $this->assertEquals(403, $response->getStatusCode());
+    }
+
+    public function testMissingPublicKeyReturns403()
+    {
+        Environment::setEnv('SILVERGATECLIENT_PUBLIC_KEY', '');
+        Config::modify()->set(TokenService::class, 'public_key', null);
+        $token = JWT::encode(['iat' => time()], self::$privateKey1, 'RS256');
+
+        $response = $this->get('/_silvergateclient/token/' . urlencode(base64_encode($token)));
         $this->assertEquals(403, $response->getStatusCode());
     }
 

@@ -194,4 +194,16 @@ PEM;
         $service = new TokenService();
         $this->assertFalse($service->validateJwt($jwt));
     }
+
+    public function testValidateJwtReturnsFalseWithoutPublicKey()
+    {
+        Environment::setEnv('SILVERGATECLIENT_PUBLIC_KEY', '');
+        Config::modify()->set(TokenService::class, 'public_key', null);
+
+        $jwt = JWT::encode(['sub' => '123', 'iat' => time()], self::$privateKey1, 'RS256');
+
+        $service = new TokenService();
+        $this->assertFalse($service->isConfigured());
+        $this->assertFalse($service->validateJwt($jwt));
+    }
 }
